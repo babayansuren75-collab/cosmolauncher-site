@@ -10,7 +10,7 @@ const env = (k, d = "") => (process.env[k] ?? d).trim();
 const CFG = {
   botToken: env("BOT_TOKEN"),
   admins: env("ADMIN_TELEGRAM_ID").split(",").map((s) => s.trim()).filter(Boolean).map(Number),
-  manager: env("MANAGER_USERNAME", "cosmolauncher").replace(/^@/, ""),
+  manager: env("MANAGER_USERNAME", "cosmolauncher_help").replace(/^@/, ""),
   supabaseUrl: env("SUPABASE_URL", "https://ytivtplcdsgwmzuxykhk.supabase.co").replace(/\/$/, ""),
   serviceKey: env("SUPABASE_SERVICE_ROLE_KEY"),
   publicUrl: env("PUBLIC_URL", "https://cosmolauncher.com").replace(/\/$/, ""),
