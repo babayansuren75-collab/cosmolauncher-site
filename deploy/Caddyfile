@@ -7,7 +7,16 @@ cosmolauncher.com {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 	}
-	file_server
+	# API рекламы и вебхуки оплаты → бот CosmoAds
+	handle /api/* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:8790
+	}
+	redir /promote /ads
+	handle {
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
 }
 
 www.cosmolauncher.com {
