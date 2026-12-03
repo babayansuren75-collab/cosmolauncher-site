@@ -96,7 +96,7 @@ label{font-weight:700;font-size:13.5px;color:var(--mut)}
     <p>Лаунчер видит каждый игрок перед входом в игру. Займи место в топе списка серверов или баннер на главной — оплата криптой автоматически или картой через менеджера.</p>
     <div class="how">
       <div><b>1. Выбери место</b>Цена зависит от позиции. Занятое место можно перебить — ставка выше на шаг.</div>
-      <div><b>2. Оплати</b>Крипта — счёт сразу. Карта — через менеджера <a href="https://t.me/cosmolauncher" style="color:var(--vi2)">@cosmolauncher</a>.</div>
+      <div><b>2. Оплати</b>Крипта — счёт сразу. Карта — через менеджера <a href="https://t.me/cosmolauncher_help" style="color:var(--vi2)">@cosmolauncher_help</a>.</div>
       <div><b>3. Заполни сервер в боте</b>Название, IP, описание и баннер. После модерации сервер появится у всех игроков.</div>
     </div>
     <p class="mut" style="font-size:14px">«Царь горы»: если ты занимаешь место N, все, кто был на N и ниже, сдвигаются на одну позицию вниз.</p>
@@ -149,6 +149,7 @@ label{font-weight:700;font-size:13.5px;color:var(--mut)}
       <label for="fPass">Пароль</label><input class="in" id="fPass" type="password" autocomplete="current-password">
       <button class="btn pri" style="width:100%" type="submit" id="authGo">Войти</button>
     </form>
+    <p style="text-align:center;margin:12px 0 0"><a href="#" id="forgot" style="color:var(--vi2);font-weight:700;font-size:14px">Забыли пароль?</a></p>
     <p class="mut" style="font-size:14px;margin:12px 0 0">Нет аккаунта? <a href="/#catalog" style="color:var(--vi2)">Зарегистрируйся на главной</a>.</p>
   </div>
 </div>
@@ -214,13 +215,23 @@ label{font-weight:700;font-size:13.5px;color:var(--mut)}
     go.disabled = false;
   });
 
+  $("#forgot").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const email = $("#fMail").value.trim();
+    if (!email.includes("@")) return msg($("#authMsg"), "Впиши почту выше — пришлём ссылку для нового пароля.");
+    try {
+      await sb("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/?reset=1"), { method: "POST", body: JSON.stringify({ email }) });
+      msg($("#authMsg"), `Письмо отправлено на ${email}. Открой ссылку из него (проверь «Спам»).`, true);
+    } catch (err) { msg($("#authMsg"), /rate|seconds/i.test(err.message) ? "Письмо уже отправлено — подожди минуту" : err.message); }
+  });
+
   // ---------- Доска ----------
   let board = [];
   async function loadBoard() {
     try {
       board = await sb("/rest/v1/rpc/ad_board", { method: "POST", body: "{}" });
     } catch {
-      $("#board").innerHTML = `<p class="mut" style="margin-top:32px">Не удалось загрузить места. Обнови страницу или напиши <a href="https://t.me/cosmolauncher" style="color:var(--vi2)">@cosmolauncher</a>.</p>`;
+      $("#board").innerHTML = `<p class="mut" style="margin-top:32px">Не удалось загрузить места. Обнови страницу или напиши <a href="https://t.me/cosmolauncher_help" style="color:var(--vi2)">@cosmolauncher_help</a>.</p>`;
       return;
     }
     const slots = [...new Map(board.map((r) => [r.slot_id, r])).values()];
@@ -275,7 +286,7 @@ label{font-weight:700;font-size:13.5px;color:var(--mut)}
     try {
       const o = await apiCall("/api/ads/orders", { method: "POST", body: JSON.stringify({ ...cur, method: "card" }) });
       window.open(o.botUrl, "_blank", "noopener");
-      msg($("#buyMsg"), "Открыли Telegram-бота: напиши название и IP — менеджер @cosmolauncher свяжется для оплаты картой.", true);
+      msg($("#buyMsg"), "Открыли Telegram-бота: напиши название и IP — менеджер @cosmolauncher_help свяжется для оплаты картой.", true);
     } catch (e) { msg($("#buyMsg"), e.message); }
     b.disabled = false;
   });
@@ -302,7 +313,7 @@ label{font-weight:700;font-size:13.5px;color:var(--mut)}
 <footer><div class="wrap">
   <span>© 2026 CosmoLauncher</span>
   <a href="/">Главная</a><a href="/ads">Реклама серверов</a><a href="/changelog">Changelog</a>
-  <a href="/privacy">Конфиденциальность</a><a href="/terms">Условия</a><a href="https://t.me/cosmolauncher">Telegram @cosmolauncher</a><a href="https://discord.gg/8Q3MZmTsth">Discord</a>
+  <a href="/privacy">Конфиденциальность</a><a href="/terms">Условия</a><a href="https://t.me/cosmolauncher">Telegram-канал</a><a href="https://t.me/cosmolauncher_help">Поддержка @cosmolauncher_help</a><a href="https://discord.gg/8Q3MZmTsth">Discord</a>
 </div></footer>
 
 </body>
