@@ -102,7 +102,21 @@ h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:800;letter-spacing
 .empty b{color:var(--ink);display:block;font-size:17px;margin-bottom:4px}
 
 /* серверам */
-.ads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.ads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1100px){.ads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ads{grid-template-columns:minmax(0,1fr)}}
+.dlmeta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px;color:var(--mut);font-size:14.5px}
+.vbadge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(139,92,246,.16);color:var(--vi2);font-weight:800;font-size:13.5px}
+.vt{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(111,181,68,.14);color:var(--ok);font-weight:800;font-size:13.5px}
+.vt svg{width:15px;height:15px}
+.dlmeta a{color:var(--vi2);font-weight:700}
+.dlmeta a:hover{text-decoration:underline}
+.sub-h{font-size:18px;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+.sub-h small{font:600 13px Manrope,sans-serif;color:var(--dim)}
+.pack .ic.img{background-size:cover;background-position:center}
+.cta-author{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:20px 24px;border-radius:16px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
+.cta-author b{display:block;font-size:17px}
+.foot-links{display:grid;grid-template-columns:repeat(2,auto);gap:6px 28px}
 .ad{padding:22px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
 .ad .n{font-family:Unbounded,sans-serif;font-size:17px;margin:14px 0 6px}
 .ad p{margin:0;color:var(--mut);font-size:14.5px}
@@ -182,6 +196,7 @@ body.account main{display:none}
       <a href="#catalog">Сборки</a>
       <a href="#servers">Серверам</a>
       <a href="#download">Скачать</a>
+      <a href="/ads">Реклама</a>
       <a href="#faq">Вопросы</a>
     </nav>
     <div class="act">
@@ -275,10 +290,13 @@ body.account main{display:none}
         <p>Собрал классную сборку? Зарегистрируйся, загрузи её через лаунчер — и её смогут поставить все игроки CosmoLauncher.</p>
       </div>
       <div class="packs" id="packs"></div>
-      <div class="empty" id="packsEmpty" hidden>
-        <div><b id="packsTitle">Каталог скоро откроется</b><span id="packsText">Первые сборки появятся здесь, как только авторы их загрузят.</span></div>
+      <h3 class="sub-h" id="starterH">Популярные сборки <small>ставятся из лаунчера в один клик</small></h3>
+      <div class="packs" id="starter"></div>
+      <div class="cta-author">
+        <div><b>Собрал свою сборку?</b><span class="mut">Опубликуй её из лаунчера — и её увидят все игроки CosmoLauncher.</span></div>
         <button class="btn pri" type="button" data-auth="up">Стать автором</button>
       </div>
+      <div id="packsEmpty" hidden><span id="packsTitle"></span><span id="packsText"></span></div>
     </div>
   </section>
 
@@ -295,8 +313,8 @@ body.account main{display:none}
         <div class="ad"><svg><use href="#i-box"/></svg><div class="n">Фон и сборка</div><p>Скриншот сервера фоном главной или твоя сборка в топе каталога.</p></div>
       </div>
       <div class="adbar">
-        <div><b>Условия и цены — в личных сообщениях</b><div style="color:#e6ddff;font-size:14.5px">Telegram: <span id="tgText">@suren41</span></div></div>
-        <a class="btn" id="tgLink" href="https://t.me/suren41">Написать в Telegram</a>
+        <div><b>Свободные места и цены — онлайн</b><div style="color:#e6ddff;font-size:14.5px">Оплата криптой или картой · вопросы: <a id="tgLink" href="https://t.me/cosmolauncher" style="text-decoration:underline"><span id="tgText">@cosmolauncher</span></a></div></div>
+        <a class="btn" href="/ads">Разместить сервер →</a>
       </div>
     </div>
   </section>
@@ -324,7 +342,12 @@ body.account main{display:none}
           <div class="b"><a class="btn pri" data-asset="lin-appimage" href="#"><svg><use href="#i-dl"/></svg>AppImage</a><a class="btn" data-asset="lin-deb" href="#">Пакет .deb</a></div>
         </div>
       </div>
-      <p class="ver" id="ver">Ссылки ведут на последний релиз.</p>
+      <div class="dlmeta">
+        <span class="vbadge" id="vbadge">v0.6.0</span>
+        <span id="ver">Ссылки ведут на последний релиз.</span>
+        <a href="/changelog">Что нового (Changelog)</a>
+        <a class="vt" id="vtLink" href="https://www.virustotal.com/" target="_blank" rel="noopener"><svg><use href="#i-ok"/></svg>Проверено на VirusTotal</a>
+      </div>
     </div>
   </section>
 
@@ -362,8 +385,11 @@ body.account main{display:none}
       <a class="brand" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmEwZjVjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGIwNDIwIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmMGFiZmMiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjYTg1NWY3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNmQyOGQ5Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyaW5nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2M0YjVmZCIgc3RvcC1vcGFjaXR5PSIuMSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNlOWQ1ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNGI1ZmQiIHN0b3Atb3BhY2l0eT0iLjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjEyMCIgY3k9IjExMCIgcj0iNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjgiLz4KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSI5MCIgcj0iMy41IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNyIvPgogIDxjaXJjbGUgY3g9IjQyMCIgY3k9IjQwMCIgcj0iNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjYiLz4KICA8Y2lyY2xlIGN4PSI5MCIgY3k9IjM4MCIgcj0iMyIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjYiLz4KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjEyMiIgZmlsbD0idXJsKCNwbCkiLz4KICA8cGF0aCBkPSJNMTkwIDIwMCBoNTIgdjUyIGgtNTJ6IE0yNzAgMjYwIGg1MiB2NTIgaC01MnogTTIyMiAzMDAgaDMwIHYzMCBoLTMweiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE4Ii8+CiAgPGVsbGlwc2UgY3g9IjI1NiIgY3k9IjI2MiIgcng9IjIwMCIgcnk9IjUyIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcmluZykiIHN0cm9rZS13aWR0aD0iMTgiIHRyYW5zZm9ybT0icm90YXRlKC0xOCAyNTYgMjYyKSIvPgo8L3N2Zz4K" alt=""><span class="wm">Cosmo<em>Launcher</em></span></a>
       <div class="legal">CosmoLauncher не является официальным продуктом Minecraft и не связан с Mojang Studios или Microsoft. Minecraft — товарный знак Mojang Synergies AB.</div>
     </div>
-    <div style="display:grid;gap:6px">
-      <a href="#download">Скачать</a><a href="#catalog">Сборки</a><a href="#servers">Реклама серверов</a><a id="tgFoot" href="https://t.me/suren41">Telegram</a>
+    <div class="foot-links">
+      <a href="#download">Скачать</a><a href="/ads">Реклама серверов</a>
+      <a href="#catalog">Сборки</a><a href="/changelog">Changelog</a>
+      <a id="tgFoot" href="https://t.me/cosmolauncher">Telegram</a><a href="/privacy">Конфиденциальность</a>
+      <a id="dcFoot" href="#" hidden>Discord</a><a href="/terms">Условия использования</a>
     </div>
   </div>
 </footer>
@@ -391,7 +417,10 @@ body.account main{display:none}
     supabaseUrl: "https://ytivtplcdsgwmzuxykhk.supabase.co",          // тот же Project URL, что в лаунчере (src-tauri/src/cosmo.rs)
     supabaseKey: "sb_publishable_Oz9q0EKNUlg_EVz4c7h3Mg_hl4vbKeC",          // anon public key
     githubRepo: "babayansuren75-collab/cosmolauncher-site",           // например "suren/CosmoLauncher" — откуда брать установщики
-    telegram: "suren41",
+    telegram: "cosmolauncher",
+    discord: "",            // ссылка-приглашение на Discord, например "https://discord.gg/xxxx"
+    version: "0.6.0",       // показывается, пока нет релиза на GitHub
+    virustotal: "",         // ссылка на отчёт VirusTotal для установщика текущей версии
   };
 
   const $ = (s) => document.querySelector(s);
@@ -408,6 +437,9 @@ body.account main{display:none}
   // Telegram
   const tg = "https://t.me/" + CONFIG.telegram;
   $("#tgLink").href = tg; $("#tgFoot").href = tg; $("#tgText").textContent = "@" + CONFIG.telegram;
+  if (CONFIG.discord) { $("#dcFoot").href = CONFIG.discord; $("#dcFoot").hidden = false; }
+  if (CONFIG.virustotal) $("#vtLink").href = CONFIG.virustotal;
+  $("#vbadge").textContent = "v" + CONFIG.version;
 
   // ---------- Определение ОС и ссылки на релиз ----------
   const ua = navigator.userAgent;
@@ -430,10 +462,12 @@ body.account main{display:none}
       const main = { win: "win-exe", mac: "mac-arm", lin: "lin-appimage" }[os];
       const href = document.querySelector(`[data-asset="${main}"]`).href;
       if (href.includes("/download/")) $("#heroDl").href = href;
-      $("#ver").textContent = `Версия ${String(rel.tag_name || "").replace(/^v/, "")} · ${new Date(rel.published_at).toLocaleDateString("ru")}`;
+      const v = String(rel.tag_name || "").replace(/^v/, "");
+      $("#vbadge").textContent = "v" + v;
+      $("#ver").textContent = `от ${new Date(rel.published_at).toLocaleDateString("ru")}`;
     }).catch(() => {});
   } else {
-    $("#ver").textContent = "Первый релиз скоро появится здесь.";
+    $("#ver").textContent = "Ссылки ведут на последний релиз.";
   }
 
   // ---------- Supabase (CosmoID) ----------
@@ -540,13 +574,26 @@ body.account main{display:none}
   const SELECT = "id,title,description,icon,mc_version,loader,mods_count,downloads,featured,author:profiles(username)";
 
   async function loadPacks() {
-    const empty = $("#packsEmpty");
-    if (!live) { empty.hidden = false; return; }
+    if (live) {
+      try {
+        const list = await api(`/rest/v1/packs?select=${SELECT}&visibility=eq.public&order=featured.desc,downloads.desc,created_at.desc&limit=6`);
+        $("#packs").innerHTML = list.map((p) => card(p)).join("");
+        if (!list.length) $("#packs").hidden = true;
+      } catch { $("#packs").hidden = true; }
+    }
+    loadStarter();
+  }
+  // Стартовые сборки — самые популярные модпаки Modrinth, они есть в каталоге лаунчера
+  async function loadStarter() {
     try {
-      const list = await api(`/rest/v1/packs?select=${SELECT}&order=featured.desc,downloads.desc,created_at.desc&limit=9`);
-      $("#packs").innerHTML = list.map((p) => card(p)).join("");
-      if (!list.length) { empty.hidden = false; $("#packsTitle").textContent = "Будь первым автором"; }
-    } catch { empty.hidden = false; $("#packsTitle").textContent = "Каталог временно недоступен"; $("#packsText").textContent = "Попробуй обновить страницу чуть позже."; }
+      const facets = encodeURIComponent('[["project_type:modpack"]]');
+      const r = await fetch(`https://api.modrinth.com/v2/search?facets=${facets}&index=downloads&limit=4`).then((r) => r.json());
+      $("#starter").innerHTML = (r.hits || []).map((h) => `<a class="pack" href="https://modrinth.com/modpack/${esc(h.slug)}" target="_blank" rel="noopener">
+        ${h.icon_url ? `<div class="ic img" style="background-image:url('${esc(h.icon_url)}')"></div>` : `<div class="ic">${esc((h.title || "?")[0])}</div>`}
+        <div style="flex:1"><b>${esc(h.title)}</b><div class="by">от ${esc(h.author)} · Modrinth</div>
+        <div class="d">${esc(h.description)}</div>
+        <div class="m"><span>${esc((h.categories || []).find((c) => LOADER[c]) ? LOADER[(h.categories || []).find((c) => LOADER[c])] : "Modpack")}</span><span>${esc(fmt(+h.downloads || 0))} скачиваний</span></div></div></a>`).join("");
+    } catch { $("#starterH").hidden = true; }
   }
 
   async function loadMine() {

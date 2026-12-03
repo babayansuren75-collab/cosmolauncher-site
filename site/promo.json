@@ -1,0 +1,33 @@
+{
+  "backgrounds": [],
+  "advertiseUrl": "https://cosmolauncher.com/ads",
+  "banners": [
+    {
+      "id": "place-1",
+      "title": "Здесь может быть твой сервер",
+      "subtitle": "Баннер на главной увидит каждый игрок лаунчера. Пиши — обсудим размещение.",
+      "url": "https://cosmolauncher.com/ads",
+      "accent": "#a855f7",
+      "sponsored": false
+    },
+    {
+      "id": "fps",
+      "title": "FPS-буст в один клик",
+      "subtitle": "Создай сборку на Fabric — Sodium, Lithium и другие оптимизации поставятся сами.",
+      "accent": "#22d3ee",
+      "sponsored": false
+    }
+  ],
+  "servers": [
+    {
+      "id": "hypixel",
+      "name": "Hypixel",
+      "ip": "mc.hypixel.net",
+      "description": "Крупнейший мини-игровой сервер: BedWars, SkyBlock, SkyWars.",
+      "tags": ["Мини-игры", "BedWars"],
+      "version": "1.8–1.21",
+      "featured": false,
+      "addToList": false
+    }
+  ]
+}
