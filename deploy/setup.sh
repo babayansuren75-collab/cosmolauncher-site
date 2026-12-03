@@ -17,6 +17,13 @@ else
   git clone --depth 1 "$REPO" "$DIR"
 fi
 
+# Установщик лаунчера хранится в репозитории частями (лимит загрузки) — собираем в один файл
+if ls "$DIR"/download/CosmoLauncher-Setup.exe.part* >/dev/null 2>&1; then
+  mkdir -p "$DIR/site/download"
+  cat "$DIR"/download/CosmoLauncher-Setup.exe.part* > "$DIR/site/download/CosmoLauncher-Setup.exe.tmp"
+  mv "$DIR/site/download/CosmoLauncher-Setup.exe.tmp" "$DIR/site/download/CosmoLauncher-Setup.exe"
+fi
+
 install -m 644 "$DIR/deploy/cosmoskins.service" /etc/systemd/system/cosmoskins.service
 install -m 644 "$DIR/deploy/Caddyfile" /etc/caddy/Caddyfile
 install -m 644 "$DIR/deploy/cosmolauncher.cron" /etc/cron.d/cosmolauncher
