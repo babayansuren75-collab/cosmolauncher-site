@@ -1,4 +1,11 @@
 # Сайт и скин-сервер CosmoLauncher. Caddy сам получает и продлевает HTTPS-сертификаты.
+{
+	# HTTP/3 (QUIC по UDP) выключен: у части провайдеров большие страницы по нему зависают на загрузке
+	servers {
+		protocols h1 h2
+	}
+}
+
 cosmolauncher.com {
 	root * /opt/cosmolauncher/site
 	encode zstd gzip
