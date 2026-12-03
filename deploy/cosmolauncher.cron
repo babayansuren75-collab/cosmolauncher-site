@@ -1,0 +1,1 @@
+*/5 * * * * root bash /opt/cosmolauncher/deploy/update.sh >/dev/null 2>&1

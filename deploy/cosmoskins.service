@@ -1,0 +1,25 @@
+[Unit]
+Description=CosmoSkins - skin server for CosmoLauncher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/cosmolauncher/skin-server
+ExecStart=/usr/bin/node server.js
+Environment=PORT=8787
+Environment=PUBLIC_URL=https://skins.cosmolauncher.com
+Environment=DATA_DIR=/var/lib/cosmoskins
+Environment=FOLDERS_PORT=25599
+Environment=SUPABASE_URL=https://ytivtplcdsgwmzuxykhk.supabase.co
+Environment=SUPABASE_ANON_KEY=sb_publishable_Oz9q0EKNUlg_EVz4c7h3Mg_hl4vbKeC
+DynamicUser=yes
+StateDirectory=cosmoskins
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
