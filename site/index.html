@@ -139,6 +139,20 @@ h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:800;letter-spacing
 .community{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:26px 28px;border-radius:18px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);margin-top:40px}
 .community h3{font-size:22px;margin-bottom:6px}
 .community .b{display:flex;gap:10px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.otp-step{text-align:center}
+.otp-step h4{font-family:Unbounded,sans-serif;font-size:20px;margin:12px 0 6px}
+.otp-step p{font-size:14px;margin:0 0 16px}
+.otp-ic{width:58px;height:58px;margin:4px auto 0;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 12px 30px rgba(139,92,246,.4)}
+.otp{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.otp input{width:48px;height:58px;border-radius:12px;text-align:center;font:800 24px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line2);outline:none;transition:border-color .15s,box-shadow .15s;caret-color:var(--vi2)}
+.otp input:focus{border-color:var(--vi);box-shadow:0 0 0 4px rgba(139,92,246,.22)}
+.otp input.f{border-color:rgba(167,139,250,.6);background:rgba(139,92,246,.1)}
+.otp-step #npRow{text-align:left}
+.otp-act{display:flex;justify-content:space-between;margin-top:14px;font-size:14px;font-weight:700}
+.otp-act a{color:var(--vi2)}
+.otp-act a.off{color:var(--dim);pointer-events:none}
+@media (max-width:420px){.otp input{width:40px;height:52px;font-size:21px}}
 .foot-links{display:grid;grid-template-columns:repeat(2,auto);gap:6px 28px}
 .ad{padding:22px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
 .ad .n{font-family:Unbounded,sans-serif;font-size:17px;margin:14px 0 6px}
@@ -444,6 +458,16 @@ body.account main{display:none}
       <button class="btn pri" style="width:100%" id="authGo" type="submit">Войти</button>
       <div style="text-align:center;margin-top:12px"><a href="#" id="forgot" style="color:var(--vi2);font-weight:700;font-size:14px">Забыли пароль?</a></div>
     </form>
+    <form id="codeForm" class="otp-step" novalidate hidden>
+      <div class="otp-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <h4 id="codeT">Подтверди почту</h4>
+      <p class="mut" id="codeS"></p>
+      <div class="msg" id="codeMsg"></div>
+      <div class="otp" id="otp"></div>
+      <div id="npRow" hidden><label for="cNew">Новый пароль</label><input class="in" id="cNew" type="password" autocomplete="new-password" placeholder="минимум 6 символов"></div>
+      <button class="btn pri" style="width:100%" id="codeGo" type="submit">Подтвердить</button>
+      <div class="otp-act"><a href="#" id="codeBack">← Назад</a><a href="#" id="codeResend">Отправить снова</a></div>
+    </form>
   </div>
 </div>
 
@@ -598,7 +622,7 @@ body.account main{display:none}
     msg("");
   };
   const msg = (t, kind = "err") => { const e = $("#authMsg"); e.textContent = t; e.className = "msg" + (t ? " on " + kind : ""); };
-  const openAuth = (m = "in") => { setMode(m); $("#auth").classList.add("on"); setTimeout(() => $(m === "up" ? "#fUser" : "#fMail").focus(), 30); };
+  const openAuth = (m = "in") => { hideCode(); setMode(m); $("#auth").classList.add("on"); setTimeout(() => $(m === "up" ? "#fUser" : "#fMail").focus(), 30); };
   const closeAuth = () => $("#auth").classList.remove("on");
   $("#loginBtn").addEventListener("click", () => user() ? (location.hash = "account") : openAuth("in"));
   document.querySelectorAll("[data-auth]").forEach((b) => b.addEventListener("click", () => openAuth(b.dataset.auth)));
@@ -620,16 +644,94 @@ body.account main{display:none}
     try {
       if (mode === "reset") {
         await api("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/?reset=1"), { method: "POST", body: JSON.stringify({ email }) });
-        setMode("in"); msg(`Письмо отправлено на ${email}. Открой ссылку из него (проверь «Спам»).`, "ok");
+        showCode("recovery", email);
       } else if (mode === "up") {
         const d = await api("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email, password, data: { username } }) });
         if (d.access_token) { saveSess(d); closeAuth(); renderUser(); location.hash = "account"; }
-        else { setMode("in"); msg("Готово! Подтверди почту по ссылке из письма, потом войди.", "ok"); }
+        else showCode("signup", email);
       } else {
         const d = await api("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
         saveSess(d); closeAuth(); renderUser(); location.hash = "account";
       }
     } catch (err) { msg(err.message || "Нет связи с сервером"); }
+    go.disabled = false;
+  });
+
+  // ---------- Код из письма ----------
+  const CODE_LEN = 6;
+  let codeKind = "signup", codeEmail = "", cd = 0, cdTimer = null;
+  const boxes = [];
+  for (let i = 0; i < CODE_LEN; i++) {
+    const b = document.createElement("input");
+    b.inputMode = "numeric"; b.maxLength = CODE_LEN; b.autocomplete = i ? "off" : "one-time-code"; b.setAttribute("aria-label", `Цифра ${i + 1}`);
+    $("#otp").appendChild(b); boxes.push(b);
+  }
+  const codeVal = () => boxes.map((b) => b.value).join("");
+  const fillFrom = (i, digits) => {
+    digits.split("").forEach((d, k) => { if (boxes[i + k]) boxes[i + k].value = d; });
+    boxes.forEach((b) => b.classList.toggle("f", !!b.value));
+    const next = boxes.findIndex((b) => !b.value);
+    (boxes[next] || boxes[CODE_LEN - 1]).focus();
+    if (codeVal().length === CODE_LEN && codeKind === "signup") $("#codeForm").requestSubmit();
+  };
+  boxes.forEach((b, i) => {
+    b.addEventListener("input", () => { const d = b.value.replace(/\D/g, ""); b.value = ""; if (d) fillFrom(i, d); else b.classList.remove("f"); });
+    b.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !b.value && i) { boxes[i - 1].value = ""; boxes[i - 1].classList.remove("f"); boxes[i - 1].focus(); e.preventDefault(); }
+      if (e.key === "ArrowLeft" && i) boxes[i - 1].focus();
+      if (e.key === "ArrowRight" && boxes[i + 1]) boxes[i + 1].focus();
+    });
+    b.addEventListener("paste", (e) => { e.preventDefault(); fillFrom(0, (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, CODE_LEN)); });
+  });
+  const codeMsg = (t, ok) => { const m = $("#codeMsg"); m.textContent = t; m.className = "msg" + (t ? " on " + (ok ? "ok" : "err") : ""); };
+  const tick = () => {
+    const a = $("#codeResend");
+    a.classList.toggle("off", cd > 0);
+    a.textContent = cd > 0 ? `Отправить снова через ${cd} с` : "Отправить снова";
+    if (cd-- > 0) cdTimer = setTimeout(tick, 1000);
+  };
+  function showCode(kind, email) {
+    codeKind = kind; codeEmail = email;
+    $("#authForm").hidden = true; document.querySelector("#auth .tabs").hidden = true;
+    $("#codeForm").hidden = false;
+    $("#codeT").textContent = kind === "recovery" ? "Сброс пароля" : "Подтверди почту";
+    $("#codeS").innerHTML = `Мы отправили ${CODE_LEN}-значный код на <b>${esc(email)}</b>.<br>Нет письма — загляни в «Спам».`;
+    $("#npRow").hidden = kind !== "recovery";
+    $("#codeGo").textContent = kind === "recovery" ? "Сменить пароль" : "Подтвердить";
+    boxes.forEach((b) => { b.value = ""; b.classList.remove("f"); });
+    codeMsg("");
+    clearTimeout(cdTimer); cd = 45; tick();
+    setTimeout(() => boxes[0].focus(), 30);
+  }
+  function hideCode() {
+    $("#codeForm").hidden = true; $("#authForm").hidden = false; document.querySelector("#auth .tabs").hidden = false;
+  }
+  $("#codeBack").addEventListener("click", (e) => { e.preventDefault(); hideCode(); setMode(codeKind === "recovery" ? "reset" : "up"); });
+  $("#codeResend").addEventListener("click", async (e) => {
+    e.preventDefault();
+    try {
+      if (codeKind === "recovery") await api("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + "/?reset=1"), { method: "POST", body: JSON.stringify({ email: codeEmail }) });
+      else await api("/auth/v1/resend", { method: "POST", body: JSON.stringify({ type: "signup", email: codeEmail }) });
+      codeMsg("Отправили новый код", true); cd = 45; tick();
+    } catch (err) { codeMsg(/rate|seconds/i.test(err.message) ? "Слишком часто — подожди минуту" : err.message); }
+  });
+  $("#codeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const token = codeVal(), np = $("#cNew").value;
+    if (token.length < CODE_LEN) return codeMsg("Введи код из письма полностью");
+    if (codeKind === "recovery" && np.length < 6) return codeMsg("Новый пароль — минимум 6 символов");
+    const go = $("#codeGo"); go.disabled = true;
+    try {
+      const d = await api("/auth/v1/verify", { method: "POST", body: JSON.stringify({ type: codeKind, email: codeEmail, token }) });
+      saveSess(d);
+      if (codeKind === "recovery") await api("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: np }) }, true);
+      codeMsg(codeKind === "recovery" ? "Пароль изменён! Входим…" : "Почта подтверждена! Входим…", true);
+      setTimeout(() => { closeAuth(); hideCode(); renderUser(); location.hash = "account"; }, 900);
+    } catch (err) {
+      const m = err.message || "";
+      codeMsg(/expired|invalid/i.test(m) ? "Код неверный или устарел — запроси новый" : /different from the old/i.test(m) ? "Новый пароль должен отличаться от старого" : m || "Нет связи с сервером");
+      boxes.forEach((b) => { b.value = ""; b.classList.remove("f"); }); boxes[0].focus();
+    }
     go.disabled = false;
   });
 
