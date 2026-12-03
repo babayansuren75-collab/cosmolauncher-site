@@ -13,6 +13,9 @@ cosmolauncher.com {
 		reverse_proxy 127.0.0.1:8790
 	}
 	redir /promote /ads
+	@exe path /download/*
+	header @exe Content-Disposition "attachment"
+	header @exe Cache-Control "no-cache"
 	handle {
 		try_files {path} {path}.html {path}/index.html
 		file_server
